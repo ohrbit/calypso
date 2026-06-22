@@ -1,0 +1,9 @@
+# Secrets — never commit
+.env
+
+# Runtime volumes — managed by init_volumes.sh
+/data/
+
+# OS
+.DS_Store
+Thumbs.db

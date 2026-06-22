@@ -1,0 +1,139 @@
+# ============================================================
+# CHADD Full Stack - docker-compose.yml
+# Calypso Deployment | RC 0.095 Beta
+# All secrets via .env — Calypso injects values per customer
+# ============================================================
+
+networks:
+  chadd_net:
+    driver: bridge
+
+services:
+
+  # ── MQTT Broker (Mosquitto) ─────────────────────────────
+  mosquitto:
+    image: eclipse-mosquitto:openssl
+    container_name: chadd_mosquitto
+    restart: unless-stopped
+    networks:
+      - chadd_net
+    ports:
+      - "1883:1883"
+    volumes:
+      - ${DATA_ROOT}/mosquitto/config:/mosquitto/config:rw
+      - ${DATA_ROOT}/mosquitto/data:/mosquitto/data:rw
+      - ${DATA_ROOT}/mosquitto/log:/mosquitto/log:rw
+
+  # ── InfluxDB ────────────────────────────────────────────
+  influxdb:
+    image: influxdb:latest
+    container_name: chadd_influxdb
+    restart: unless-stopped
+    networks:
+      - chadd_net
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUX_USER}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUX_PASSWORD}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUX_ORG}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUX_BUCKET}
+      - DOCKER_INFLUXDB_INIT_RETENTION=350d
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUX_TOKEN}
+      - INFLUXD_STORAGE_CACHE_MAX_MEMORY_SIZE=134217728
+      - INFLUXD_STORAGE_WAL_FSYNC_DELAY=100ms
+    volumes:
+      - ${DATA_ROOT}/influxdb/data:/var/lib/influxdb2
+      - ${DATA_ROOT}/influxdb/config:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # ── Telegraf ────────────────────────────────────────────
+  telegraf:
+    image: telegraf:latest
+    container_name: chadd_telegraf
+    restart: unless-stopped
+    user: root
+    networks:
+      - chadd_net
+    volumes:
+      - ${DATA_ROOT}/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc:/host/etc:ro
+    environment:
+      - HOST_PROC=/host/proc
+      - HOST_SYS=/host/sys
+      - HOST_ETC=/host/etc
+      - INFLUX_TOKEN=${INFLUX_TOKEN}
+    depends_on:
+      influxdb:
+        condition: service_healthy
+
+  # ── Node-RED ────────────────────────────────────────────
+  nodered:
+    image: nodered/node-red:latest
+    container_name: chadd_nodered
+    restart: unless-stopped
+    networks:
+      - chadd_net
+    ports:
+      - "1880:1880"
+    environment:
+      - TZ=${TIMEZONE}
+    volumes:
+      - ${DATA_ROOT}/nodered/data:/data
+    depends_on:
+      - mosquitto
+      - influxdb
+
+  # ── Home Assistant ───────────────────────────────────────
+  homeassistant:
+    image: homeassistant/home-assistant:stable
+    container_name: chadd_homeassistant
+    restart: on-failure:5
+    mem_limit: 2g
+    cpu_shares: 768
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: curl -f http://localhost:8123/ || exit 1
+      interval: 60s
+      timeout: 15s
+      retries: 5
+      start_period: 120s
+    # host network for mDNS/discovery — required for HA
+    network_mode: host
+    environment:
+      - TZ=${TIMEZONE}
+    volumes:
+      - ${DATA_ROOT}/homeassistant/config:/config:rw
+    depends_on:
+      - mosquitto
+      - nodered
+
+  # ── Grafana ─────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: chadd_grafana
+    restart: unless-stopped
+    mem_limit: 256m
+    memswap_limit: 512m
+    networks:
+      - chadd_net
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+    volumes:
+      - ${DATA_ROOT}/grafana/data:/var/lib/grafana
+      - ${DATA_ROOT}/grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - influxdb

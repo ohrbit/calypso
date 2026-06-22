@@ -1,0 +1,10 @@
+{
+  "name": "chadd-nodered-flows",
+  "description": "CHADD PxPICS Node-RED dependencies",
+  "version": "0.9.3",
+  "dependencies": {
+    "node-red-contrib-home-assistant-websocket": "^0.80.3",
+    "node-red-contrib-influxdb": "latest",
+    "node-red-contrib-telegrambot": "latest"
+  }
+}

@@ -1,0 +1,22 @@
+# Home Assistant configuration.yaml
+# CHADD Stack — auto-deployed by Calypso
+
+homeassistant:
+  packages: !include_dir_named packages
+
+# MQTT integration — auto-connects to Mosquitto container
+mqtt:
+  broker: chadd_mosquitto
+  port: 1883
+  discovery: true
+  discovery_prefix: homeassistant
+
+# Default config
+default_config:
+
+# HTTP (required for reverse proxy / external access)
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 172.16.0.0/12   # Docker bridge range
+    - 127.0.0.1
