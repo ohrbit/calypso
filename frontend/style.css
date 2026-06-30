@@ -1,0 +1,116 @@
+:root {
+  --bg:       #0a0f0a;
+  --surface:  #111811;
+  --border:   #1e2e1e;
+  --green:    #4ade80;
+  --green-dim:#2d7a4f;
+  --text:     #e2f0e2;
+  --muted:    #6b8f6b;
+  --error:    #f87171;
+  --radius:   10px;
+  --font:     'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.logo {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo span { font-size: 1.4rem; }
+.tagline { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; text-align: center; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 100%;
+  max-width: 420px;
+}
+.card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 24px; }
+label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; margin-top: 16px; }
+input, select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border 0.2s;
+}
+input:focus, select:focus { border-color: var(--green-dim); }
+.btn {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px;
+  background: var(--green);
+  color: #0a0f0a;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.88; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.link { text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--muted); }
+.link a { color: var(--green); text-decoration: none; }
+.error-msg { color: var(--error); font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
+.own-server { display: none; }
+/* Dashboard */
+.dash-wrap { width: 100%; max-width: 640px; }
+.dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.dash-header .logo { margin-bottom: 0; }
+.logout { background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+.logout:hover { color: var(--text); border-color: var(--muted); }
+.status-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+  margin-bottom: 20px;
+}
+.status-badge.pending      { background:#1e1e0a; color:#fbbf24; }
+.status-badge.provisioning { background:#0a1a2e; color:#60a5fa; }
+.status-badge.deploying    { background:#0e1a2e; color:#818cf8; }
+.status-badge.starting     { background:#0a1e1a; color:#34d399; }
+.status-badge.ready        { background:#0a1e0a; color:#4ade80; }
+.pulse { width:8px; height:8px; border-radius:50%; background:currentColor; animation: pulse 1.4s ease-in-out infinite; }
+.status-badge.ready .pulse { animation: none; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.services { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.service-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+}
+.service-card .svc-name { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; }
+.service-card a { color: var(--green); font-size: 0.9rem; text-decoration: none; word-break: break-all; }
+.service-card a:hover { text-decoration: underline; }
+.service-card .svc-value { color: var(--text); font-size: 0.9rem; }
+.log-box {
+  margin-top: 20px; background: #050905; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; font-family: monospace;
+  font-size: 0.78rem; color: #86efac; max-height: 220px; overflow-y: auto;
+  white-space: pre-wrap; word-break: break-word;
+}
+.log-label { font-size: 0.75rem; color: var(--muted); margin-top: 20px; margin-bottom: 6px; }
+.deploying-msg { text-align:center; padding: 40px 0; color: var(--muted); }
+.deploying-msg .big { font-size: 2.5rem; margin-bottom: 12px; }
+.deploying-msg p { font-size: 0.9rem; }

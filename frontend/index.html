@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <meta name="password-manager" content="false">
+  <meta http-equiv="Content-Security-Policy" content="form-action self;">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calypso — Get Started</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-layout-ready>
+  <div class="logo"><span>🌱</span> Calypso</div>
+  <p class="tagline">Autonomous grow infrastructure, deployed in minutes.</p>
+  <div class="card">
+    <h2>Create your account</h2>
+    <label>Email</label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Min. 8 characters" autocomplete="new-password">
+    <label>Infrastructure</label>
+    <select id="provider">
+      <option value="managed">Managed — Calypso provisions for you</option>
+      <option value="own">Own Server — bring your own VPS</option>
+    </select>
+    <div class="own-server" id="own-server-fields">
+      <label>Server IP</label>
+      <input type="text" id="server_ip" placeholder="1.2.3.4">
+      <label>SSH Username</label>
+      <input type="text" id="ssh_username" placeholder="root">
+    </div>
+    <button class="btn" id="register-btn">Continue to Payment →</button>
+    <p class="error-msg" id="error"></p>
+    <p class="link">Already have an account? <a href="login.html">Sign in</a></p>
+  </div>
+  <script type="module">
+    import { api, setEmail } from './api.js';
+
+    document.getElementById('provider').addEventListener('change', (e) => {
+      document.getElementById('own-server-fields').style.display =
+        e.target.value === 'own' ? 'block' : 'none';
+    });
+
+    document.getElementById('register-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('register-btn');
+      const err = document.getElementById('error');
+      err.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Redirecting…';
+      try {
+        const payload = {
+          email:        document.getElementById('email').value.trim(),
+          password:     document.getElementById('password').value,
+          provider:     document.getElementById('provider').value,
+          server_ip:    document.getElementById('server_ip').value.trim(),
+          ssh_username: document.getElementById('ssh_username').value.trim(),
+          ha_enabled:   true,
+        };
+        setEmail(payload.email);
+        const { checkout_url } = await api.register(payload);
+        window.location.href = checkout_url;
+      } catch (e) {
+        err.textContent = e.message;
+        btn.disabled = false;
+        btn.textContent = 'Continue to Payment →';
+      }
+    });
+  </script>
+</body>
+</html>

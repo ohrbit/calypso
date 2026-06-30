@@ -53,29 +53,6 @@ services:
       retries: 10
       start_period: 60s
 
-  # ── Telegraf ────────────────────────────────────────────
-  telegraf:
-    image: telegraf:latest
-    container_name: chadd_telegraf
-    restart: unless-stopped
-    user: root
-    networks:
-      - chadd_net
-    volumes:
-      - ${DATA_ROOT}/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /etc:/host/etc:ro
-    environment:
-      - HOST_PROC=/host/proc
-      - HOST_SYS=/host/sys
-      - HOST_ETC=/host/etc
-      - INFLUX_TOKEN=${INFLUX_TOKEN}
-    depends_on:
-      influxdb:
-        condition: service_healthy
-
   # ── Node-RED ────────────────────────────────────────────
   nodered:
     image: nodered/node-red:latest

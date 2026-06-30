@@ -1,0 +1,28 @@
+platforms:
+  webhook:
+    enabled: true
+    extra:
+      port: 8644
+      secret: "${STRIPE_WEBHOOK_SECRET}"
+      routes:
+        calypso-stripe:
+          events: ["checkout.session.completed"]
+          secret: "${STRIPE_WEBHOOK_SECRET}"
+          prompt: |
+            A new Calypso customer has paid. Deploy their CHADD Grow stack now.
+
+            customer_id: {data.object.client_reference_id}
+            provider:    {data.object.metadata.provider}
+            server_ip:   {data.object.metadata.server_ip}
+            ha_enabled:  {data.object.metadata.ha_enabled}
+            dep_id:      dep-{data.object.id}
+
+            Steps:
+            1. Insert a new row into /opt/calypso/calypso.db deployments table:
+               customer_id=above, status='deploying', step='payment_confirmed',
+               server_provider=provider value above
+            2. Run: cd /opt/calypso && python3 calypso_agent.py
+            3. Write DEPLOY_COMPLETE result back to DB
+          skills:
+            - chadd-deploy
+          deliver: log

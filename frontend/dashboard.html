@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calypso — Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div class="logo"><span>🌱</span> Calypso</div>
+      <button class="logout" id="logout-btn">Sign out</button>
+    </div>
+
+    <div id="status-badge" class="status-badge pending">
+      <div class="pulse"></div>
+      <span id="status-text">Loading…</span>
+    </div>
+
+    <div id="deploying-view" class="deploying-msg" style="display:none">
+      <div class="big">⚙️</div>
+      <p>Hermes is deploying your stack.<br>This usually takes 3–6 minutes.</p>
+    </div>
+
+    <div id="services-view" style="display:none">
+      <div class="services" id="services-grid"></div>
+      <p class="log-label">Agent log</p>
+      <div class="log-box" id="log-box">No log yet.</div>
+    </div>
+
+    <div id="log-pending-view">
+      <p class="log-label">Agent log</p>
+      <div class="log-box" id="log-box-pending">Waiting for deployment to start…</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { api, getToken, clearToken } from './js/api.js';
+
+    if (!getToken()) { window.location.href = 'login.html'; }
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      clearToken(); window.location.href = 'login.html';
+    });
+
+    const LABELS = {
+      pending:      { text: 'Waiting for payment',   cls: 'pending' },
+      provisioning: { text: 'Provisioning server…',  cls: 'provisioning' },
+      deploying:    { text: 'Deploying CHADD stack…', cls: 'deploying' },
+      starting:     { text: 'Starting services…',     cls: 'starting' },
+      ready:        { text: 'Live 🌿',                cls: 'ready' },
+      live:         { text: 'Live 🌿',                cls: 'ready' },
+    };
+
+    const SERVICES = [
+      { key: 'ha_url',      label: 'Home Assistant', link: true  },
+      { key: 'grafana_url', label: 'Grafana',         link: true  },
+      { key: 'nodered_url', label: 'Node-RED',        link: true  },
+      { key: 'mqtt_host',   label: 'MQTT',            link: false },
+    ];
+
+    let depId = null;
+    let pollInterval = null;
+
+    function renderStatus(s) {
+      const badge = document.getElementById('status-badge');
+      const info  = LABELS[s] || { text: s, cls: 'pending' };
+      badge.className = `status-badge ${info.cls}`;
+      document.getElementById('status-text').textContent = info.text;
+    }
+
+    function renderServices(services) {
+      const grid = document.getElementById('services-grid');
+      grid.innerHTML = '';
+      SERVICES.forEach(({ key, label, link }) => {
+        const val = key === 'mqtt_host'
+          ? `${services.mqtt_host}:${services.mqtt_port || 1883}`
+          : services[key];
+        if (!val) return;
+        const card = document.createElement('div');
+        card.className = 'service-card';
+        card.innerHTML = `<div class="svc-name">${label}</div>` + (
+          link
+            ? `<a href="${val}" target="_blank" rel="noopener">${val}</a>`
+            : `<div class="svc-value">${val}</div>`
+        );
+        grid.appendChild(card);
+      });
+    }
+
+    async function poll() {
+      try {
+        const data = await api.status();
+        const s    = data.deployment_status;
+        renderStatus(s);
+
+        const isActive = ['provisioning','deploying','starting'].includes(s);
+        const isReady  = s === 'ready';
+
+        document.getElementById('deploying-view').style.display  = isActive ? 'block' : 'none';
+        document.getElementById('services-view').style.display   = isReady  ? 'block' : 'none';
+        document.getElementById('log-pending-view').style.display= isReady  ? 'none'  : 'block';
+
+        if (isReady) {
+          renderServices(data.services);
+          clearInterval(pollInterval);
+        }
+
+        // try to fetch agent log
+        if (depId) {
+          try {
+            const { log } = await api.logs(depId);
+            const box = isReady
+              ? document.getElementById('log-box')
+              : document.getElementById('log-box-pending');
+            if (log && log !== 'No log yet') {
+              box.textContent = log;
+              box.scrollTop = box.scrollHeight;
+            }
+          } catch (_) {}
+        }
+      } catch (e) {
+        if (e.message.includes('401')) { clearToken(); window.location.href = 'login.html'; }
+      }
+    }
+
+    poll();
+    pollInterval = setInterval(poll, 8000);
+  </script>
+</body>
+</html>

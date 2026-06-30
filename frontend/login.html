@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calypso — Sign In</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="logo"><span>🌱</span> Calypso</div>
+  <p class="tagline">Sign in to your grow dashboard.</p>
+  <div class="card">
+    <h2>Sign in</h2>
+    <label>Email</label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Your password" autocomplete="current-password">
+    <button class="btn" id="login-btn">Sign In →</button>
+    <p class="error-msg" id="error"></p>
+    <p class="link">No account yet? <a href="index.html">Get started</a></p>
+  </div>
+  <script type="module">
+    import { api, setToken, setEmail } from './api.js';
+
+    document.getElementById('password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('login-btn').click();
+    });
+
+    document.getElementById('login-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('login-btn');
+      const err = document.getElementById('error');
+      err.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      try {
+        const email    = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const { token } = await api.login(email, password);
+        setToken(token);
+        setEmail(email);
+        window.location.href = 'dashboard.html';
+      } catch (e) {
+        err.textContent = e.message;
+        btn.disabled = false;
+        btn.textContent = 'Sign In →';
+      }
+    });
+  </script>
+</body>
+</html>

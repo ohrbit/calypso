@@ -1,0 +1,13 @@
+[Unit]
+Description=Calypso Hermes Gateway (Stripe webhook listener)
+After=network.target calypso.service
+
+[Service]
+WorkingDirectory=/opt/calypso
+EnvironmentFile=/opt/calypso/.env
+ExecStart=/usr/local/bin/hermes --profile calypso gateway run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

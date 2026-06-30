@@ -9,14 +9,14 @@ Reads from environment variables (set in .env)
 
 import json, os, re, sys
 
-DATA_ROOT    = os.environ.get("DATA_ROOT", "/opt/chadd")
+DATA_ROOT    = os.environ.get("DATA_ROOT", "/opt/calypso/chadd")
 INFLUX_TOKEN = os.environ.get("INFLUX_TOKEN", "")
 INFLUX_ORG   = os.environ.get("INFLUX_ORG", "chadd-org")
 INFLUX_BUCKET= os.environ.get("INFLUX_BUCKET", "metrics")
 HA_TOKEN     = os.environ.get("HA_LONG_LIVED_TOKEN", "")   # generated post HA-onboarding
 TG_TOKEN     = os.environ.get("TELEGRAM_TOKEN", "")
 
-FLOWS_SRC  = "config/nodered/flows.json"
+FLOWS_SRC  = "/opt/calypso/chadd/config/nodered/flows.json"
 FLOWS_DEST = f"{DATA_ROOT}/nodered/data/flows.json"
 
 print(f"[inject] Patching Node-RED flows: {FLOWS_SRC} → {FLOWS_DEST}")

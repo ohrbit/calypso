@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calypso — Payment Successful</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="logo"><span>🌱</span> Calypso</div>
+  <div class="card" style="text-align:center; padding: 40px 32px;">
+    <div style="font-size:3rem; margin-bottom:16px;">✅</div>
+    <h2 style="margin-bottom:12px;">Payment confirmed!</h2>
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px; line-height:1.6;">
+      Hermes is now provisioning your grow infrastructure.<br>
+      This usually takes 3–6 minutes.
+    </p>
+    <a href="dashboard.html" class="btn" style="display:inline-block; width:auto; padding: 12px 32px; text-decoration:none;">
+      Go to Dashboard →
+    </a>
+  </div>
+  <script type="module">
+    import { getToken } from './js/api.js';
+    // Auto-redirect if token present
+    setTimeout(() => {
+      if (getToken()) window.location.href = 'dashboard.html';
+    }, 3000);
+  </script>
+</body>
+</html>
